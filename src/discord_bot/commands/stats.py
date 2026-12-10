@@ -86,9 +86,6 @@ class StatsCog(commands.Cog):
             return "No session or discord profile found. Please make sure you are in a valid game session and registered."
         percentage_dict = {}; checks_dict = {}
         for player in session.bot_client.player_db.get_all_players() :
-            if player.total_locations <= 0 :
-                return f"Error retrieving total locations for player {player.player_name}. Cannot compute progress graph.\n\
-Ask an admin to run !computeChecks command first."
             percentage = (player.checked_locations / player.total_locations * 100) if player.total_locations > 0 else 0
             checks_dict[player.player_name] = player.checked_locations
             percentage_dict[player.player_name] = percentage
@@ -169,6 +166,7 @@ Ask an admin to run !computeChecks command first."
             await ctx.send(response)
         else:
             await ctx.send(file=response)
+            await ctx.send("Progress graph generated successfully. Run /computeChecks if some players are stuck at 0%")
 
     # ============================================================
     # Slash commands
@@ -212,6 +210,7 @@ Ask an admin to run !computeChecks command first."
             await interaction.followup.send(response)
         else:
             await interaction.followup.send(file=response)
+            await interaction.followup.send("Progress graph generated successfully. Run /computeChecks if some players are stuck at 0%")
 
 async def setup(bot):
     await bot.add_cog(StatsCog(bot))
